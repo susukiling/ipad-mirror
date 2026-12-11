@@ -94,7 +94,7 @@ final class SampleHandler: RPBroadcastSampleHandler {
     ) -> Data? {
         var image = CIImage(cvPixelBuffer: pixelBuffer)
 
-        if let orientation = CMSampleBufferGetAttachment(
+        if let orientation = CMGetAttachment(
             sampleBuffer,
             key: RPVideoSampleOrientationKey as CFString,
             attachmentModeOut: nil) as? NSNumber,
