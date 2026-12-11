@@ -1,0 +1,52 @@
+# XcodeGen spec: generates MirrorApp.xcodeproj without opening Xcode.
+#   brew install xcodegen && cd ios && xcodegen generate
+# Change the bundle IDs / App Group to your own before signing.
+name: MirrorApp
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    iOS: "16.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    TARGETED_DEVICE_FAMILY: "1,2"
+targets:
+  MirrorApp:
+    type: application
+    platform: iOS
+    sources:
+      - MirrorApp
+      - Shared
+    info:
+      path: MirrorApp/Info.plist
+    entitlements:
+      path: MirrorApp/MirrorApp.entitlements
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.ipadmirror
+        INFOPLIST_FILE: MirrorApp/Info.plist
+        CODE_SIGN_ENTITLEMENTS: MirrorApp/MirrorApp.entitlements
+    dependencies:
+      - target: BroadcastExtension
+        embed: true
+  BroadcastExtension:
+    type: app-extension
+    platform: iOS
+    sources:
+      - BroadcastExtension
+      - Shared
+    info:
+      path: BroadcastExtension/Info.plist
+    entitlements:
+      path: BroadcastExtension/BroadcastExtension.entitlements
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.ipadmirror.broadcast
+        INFOPLIST_FILE: BroadcastExtension/Info.plist
+        CODE_SIGN_ENTITLEMENTS: BroadcastExtension/BroadcastExtension.entitlements
+        SKIP_INSTALL: "YES"
+schemes:
+  MirrorApp:
+    build:
+      targets:
+        MirrorApp: all
