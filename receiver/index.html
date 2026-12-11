@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>iPad Mirror</title>
+<style>
+  body { margin:0; background:#111; color:#eee; font-family:system-ui,sans-serif;
+         display:flex; flex-direction:column; height:100vh; }
+  header { display:flex; gap:12px; align-items:center; padding:8px 14px; font-size:14px; }
+  header .spacer { flex:1; }
+  button { font-size:14px; padding:6px 14px; border-radius:8px; border:1px solid #555;
+           background:#222; color:#eee; cursor:pointer; }
+  main { flex:1; display:flex; align-items:center; justify-content:center; min-height:0; }
+  img { max-width:100%; max-height:100%; object-fit:contain; background:#000; }
+  #waiting { position:absolute; color:#999; }
+</style>
+</head>
+<body>
+<header>
+  <strong>iPad Mirror</strong>
+  <span id="status">接続待ち…</span>
+  <span class="spacer"></span>
+  <button id="reconnect">再接続</button>
+  <button id="fullscreen">全画面</button>
+</header>
+<main>
+  <div id="waiting">iPad側で画面共有を開始すると、ここに映ります</div>
+  <img id="screen" alt="iPad screen">
+</main>
+<script>
+  const key = new URLSearchParams(location.search).get("key") || "";
+  const img = document.getElementById("screen");
+  const statusEl = document.getElementById("status");
+  const waiting = document.getElementById("waiting");
+
+  function connect() {
+    img.src = "/stream?key=" + encodeURIComponent(key) + "&t=" + Date.now();
+  }
+  img.onload = () => { waiting.style.display = "none"; };
+  img.onerror = () => { setTimeout(connect, 2000); };
+  document.getElementById("reconnect").onclick = connect;
+  document.getElementById("fullscreen").onclick = () =>
+    document.documentElement.requestFullscreen?.();
+
+  async function poll() {
+    try {
+      const r = await fetch("/status?key=" + encodeURIComponent(key));
+      if (!r.ok) { statusEl.textContent = "キーが違います"; return; }
+      const s = await r.json();
+      statusEl.textContent = s.last_frame_age_sec === null
+        ? "接続待ち…"
+        : `受信中 ${s.fps_recent} fps（最終フレーム ${s.last_frame_age_sec} 秒前）`;
+      waiting.style.display = s.last_frame_age_sec === null ? "" : "none";
+    } catch { statusEl.textContent = "サーバーに接続できません"; }
+  }
+  connect();
+  poll();
+  setInterval(poll, 2000);
+</script>
+</body>
+</html>
